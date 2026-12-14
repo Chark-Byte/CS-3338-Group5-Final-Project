@@ -1,11 +1,14 @@
 import pygame
 import settings_screen
+from DemoLevel.level import RoofLevel
 
 pygame.init()
 W, H = 1280, 720
 screen = pygame.display.set_mode((W, H))
 pygame.display.set_caption("Trap Motel-Hotel")
 clock = pygame.time.Clock()
+
+roof_level = RoofLevel(screen)
 
 # colors
 WHITE, RED, YELLOW, GRAY = (240, 240, 240), (180, 35, 45), (255, 210, 80), (160, 160, 160)
@@ -46,6 +49,15 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+            #
+            #might need to change for a better game flow
+            #like returning back to the menu after gameplay
+        elif state == "ROOF LEVEL":
+            roof_level.handle_events(event)
+            if roof_level.done:
+                roof_level.stop()
+                state = "MENU"
+
         elif event.type == pygame.KEYDOWN:
             if state != "MENU":
                 if event.key == pygame.K_ESCAPE:
@@ -71,8 +83,11 @@ while running:
         # hand control to the settings screen; it returns when the player goes back
         if settings_screen.run(screen, options) == "quit":
             running = False
-    elif choice:
-        state = choice
+    elif choice == "START GAME":
+        print("I like tacos")
+        roof_level.start()
+        state = "ROOF LEVEL"
+        print("and sashimi")
 
     # ---------- drawing ----------
     screen.fill((0, 0, 0))
@@ -86,10 +101,15 @@ while running:
             rect = draw_text(label, button_font, YELLOW if is_sel else WHITE, 330 + i * 70)
             rects.append(rect.inflate(60, 20))
         draw_text("UP / DOWN to move    ENTER to select", small_font, GRAY, H - 50)
+    elif state == "ROOF LEVEL":
+        roof_level.update(clock.get_time() / 1000)
+        roof_level.render()
     else:
         draw_text(SCREENS.get(state, "Coming soon..."), button_font, WHITE, H // 2)
         draw_text("Press ESC to go back to the menu", small_font, GRAY, H - 50)
 
+    if not running:
+        print("FOOD HOE FO LIFE")
     pygame.display.flip()
 
 pygame.quit()
